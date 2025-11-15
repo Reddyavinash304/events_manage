@@ -1,0 +1,442 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Event Management - Home</title>
+
+  <!-- Leaflet CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f4f6fa;
+      color: #222;
+    }
+
+    /* Header */
+    header {
+      background: #fff;
+      border-bottom: 1px solid #ddd;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 30px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+      position: relative;
+      z-index: 10;
+    }
+
+    .logo img {
+      height: 60px;
+      width: 60px;
+      border-radius: 8px;
+    }
+
+    .search-bar {
+      flex: 1;
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin: 0 20px;
+    }
+
+    .search-bar input {
+      width: 60%;
+      padding: 10px 14px;
+      border-radius: 8px;
+      border: 1px solid #bbb;
+      font-size: 15px;
+      outline: none;
+      transition: 0.2s;
+    }
+
+    .search-bar input:focus {
+      border-color: #0b63a8;
+      box-shadow: 0 0 4px rgba(11, 99, 168, 0.2);
+    }
+
+    .search-bar button {
+      padding: 10px 14px;
+      border: none;
+      background: #0b63a8;
+      color: #fff;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 16px;
+      transition: 0.3s;
+    }
+
+    .search-bar button:hover {
+      background: #094f85;
+    }
+
+    /* Menu Icon */
+    .menu-icon {
+      width: 28px;
+      height: 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    .menu-icon div {
+      width: 100%;
+      height: 3px;
+      background: #333;
+      border-radius: 3px;
+      transition: 0.3s;
+    }
+
+    .menu-icon:hover div {
+      background: #0b63a8;
+    }
+
+    /* Dropdown */
+    .dropdown {
+      position: absolute;
+      top: 65px;
+      right: 25px;
+      background: #fff;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+      display: none;
+      flex-direction: column;
+      width: 140px;
+      overflow: hidden;
+      z-index: 100;
+    }
+
+    .dropdown.show {
+      display: flex;
+    }
+
+    .dropdown button {
+      background: none;
+      border: none;
+      padding: 12px;
+      text-align: left;
+      cursor: pointer;
+      font-size: 15px;
+      color: #333;
+    }
+
+    .dropdown button:hover {
+      background: #f0f4fa;
+      color: #0b63a8;
+    }
+
+    .dropdown button a {
+      color: inherit;
+      text-decoration: none;
+      display: block;
+      width: 100%;
+    }
+
+    /* Hero Section */
+    .hero {
+      height: 400px;
+      width: 100%;
+      background-image: url("{% static 'image/background.png' %}");
+      background-size: cover;
+      background-position: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      color: white;
+      position: relative;
+    }
+
+    .hero::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0, 0, 0, 0.3);
+      z-index: 1;
+    }
+
+    .hero h1, .hero p {
+      position: relative;
+      z-index: 2;
+    }
+
+    .hero h1 {
+      font-size: 36px;
+      margin-bottom: 10px;
+      font-weight: bold;
+    }
+
+    .hero p {
+      font-size: 20px;
+      max-width: 600px;
+    }
+
+    /* Events Section */
+    .events-section {
+      padding: 40px 20px;
+      max-width: 1200px;
+      margin: auto;
+    }
+
+    .events-section h2 {
+      text-align: center;
+      font-size: 28px;
+      margin-bottom: 30px;
+      color: #0b63a8;
+    }
+
+    .events-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 20px;
+    }
+
+    .event-card {
+      background: #fff;
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+      transition: 0.2s;
+      text-align: center;
+      cursor: pointer;
+    }
+
+    .event-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    }
+
+    .event-card img {
+      width: 100%;
+      height: 200px;
+      object-fit: cover;
+    }
+
+    .event-card-content {
+      padding: 15px;
+    }
+
+    .event-card-content h3 {
+      font-size: 18px;
+      margin-bottom: 10px;
+      color: #0b63a8;
+    }
+
+    .event-card-content button {
+      padding: 8px 16px;
+      border: none;
+      background: #0b63a8;
+      color: #fff;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 14px;
+      transition: 0.3s;
+    }
+
+    .event-card-content button:hover {
+      background: #094f85;
+    }
+
+    .event-card-content button a {
+      color: white;
+      text-decoration: none;
+    }
+
+    /* Map Section */
+    .map-section {
+      padding: 40px 20px;
+      text-align: center;
+    }
+
+    #map {
+      height: 400px;
+      width: 90%;
+      margin: 20px auto;
+      border-radius: 10px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+    }
+
+    /* Footer */
+    footer {
+      background: #0b63a8;
+      color: white;
+      text-align: center;
+      padding: 20px 10px;
+      margin-top: 40px;
+    }
+
+    footer p {
+      margin-bottom: 6px;
+      font-size: 15px;
+    }
+
+    footer a {
+      color: #ffdf6c;
+      text-decoration: none;
+      font-weight: bold;
+    }
+
+    footer a:hover {
+      text-decoration: underline;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .hero h1 { font-size: 28px; }
+      .hero p { font-size: 16px; }
+    }
+  </style>
+</head>
+
+<body>
+  <!-- Header -->
+  <header>
+    <div class="logo">
+      <img src="{% static 'image/logo.png' %}" alt="EventHub Logo">
+    </div>
+
+    <div class="search-bar">
+      <form class="search-bar" method="get" action="{% url 'app1:eventlist' %}">
+      <input type="text" name="q" placeholder="Location | Start Date | End Date">
+      <button type="submit">🔍</button>
+    </form>
+
+    </div>
+
+    <div class="menu-icon" onclick="toggleMenu()">
+      <div></div><div></div><div></div>
+    </div>
+
+    <div class="dropdown" id="menu">
+      {% if user.is_authenticated %}
+        <button><a href="{% url 'app1:become_host' %}">Become a Host</a></button>
+        <button><a href="{% url 'app1:logout' %}">Logout</a></button>
+      {% else %}
+        <button><a href="{% url 'app1:signup' %}">SignUp</a></button>
+        <button><a href="{% url 'app1:login' %}">Login</a></button>
+        <button><a href="{% url 'app1:login' %}?next={% url 'app1:become_host' %}">Become a Host</a></button>
+      {% endif %}
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="hero">
+    <h1>Find Your Next Event 🎉</h1>
+    <p>Life is an event — make it memorable. Discover exciting events happening near you and create unforgettable experiences.</p>
+  </section>
+
+  <!-- Events -->
+  <section class="events-section">
+    <h2>Explore Categories</h2>
+    <div class="events-grid">
+      {% for category in categories %}
+        <div class="event-card">
+          {% if category.image %}
+            <img src="{{ category.image.url }}" alt="{{ category.name }}">
+          {% else %}
+            <img src="{% static 'image/default_category.png' %}" alt="{{ category.name }}">
+          {% endif %}
+          <div class="event-card-content">
+            <h3>{{ category.name }}</h3>
+            <button><a href="{% url 'app1:eventsbycategory' category.id %}">View Events</a></button>
+          </div>
+        </div>
+      {% empty %}
+        <p style="text-align:center;">No categories available.</p>
+      {% endfor %}
+    </div>
+  </section>
+
+  <!-- Map -->
+  <section class="map-section">
+    <h2 style="color:#0b63a8;">📍 Your Current Location</h2>
+    <div id="map"></div>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <p>&copy; 2025 EventHub. All Rights Reserved.</p>
+    <p>Follow us on 
+      <a href="#">Facebook</a> | 
+      <a href="#">Instagram</a> | 
+      <a href="#">Twitter</a>
+    </p>
+    <p>Contact: <a href="mailto:support@eventhub.com">support@eventhub.com</a></p>
+  </footer>
+
+  <!-- Leaflet JS -->
+  <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+
+  <script>
+    // Toggle dropdown menu
+    function toggleMenu() {
+      const menu = document.getElementById('menu');
+      menu.classList.toggle('show');
+    }
+
+    document.addEventListener('click', function(e) {
+      const menu = document.getElementById('menu');
+      const menuIcon = document.querySelector('.menu-icon');
+      if (!menu.contains(e.target) && !menuIcon.contains(e.target)) {
+        menu.classList.remove('show');
+      }
+    });
+
+    // Leaflet Map
+    document.addEventListener("DOMContentLoaded", function () {
+      const streetLayer = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; OpenStreetMap contributors' });
+      const satelliteLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19, attribution: 'Tiles © Esri' });
+      const terrainLayer = L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', { maxZoom: 17, attribution: '© OpenTopoMap' });
+
+      const map = L.map('map', {
+        center: [12.9716, 77.5946],
+        zoom: 10,
+        layers: [streetLayer]
+      });
+
+      const baseMaps = {
+        "🛣️ Street": streetLayer,
+        "🌍 Satellite": satelliteLayer,
+        "🏔️ Terrain": terrainLayer
+      };
+      L.control.layers(baseMaps).addTo(map);
+
+      const workplace = [12.9716, 77.5946];
+      L.marker(workplace).addTo(map)
+        .bindPopup("<b>🏢 My Workplace</b><br>Bangalore")
+        .openPopup();
+
+      // Get user location
+      if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(
+          (pos) => {
+            const user = [pos.coords.latitude, pos.coords.longitude];
+            L.marker(user).addTo(map).bindPopup("📍 You are here!").openPopup();
+            const bounds = L.latLngBounds([workplace, user]);
+            map.fitBounds(bounds, { padding: [50, 50] });
+          },
+          () => alert("Unable to get your location!")
+        );
+      } else {
+        alert("Geolocation not supported by browser.");
+      }
+    });
+  </script>
+</body>
+</html>

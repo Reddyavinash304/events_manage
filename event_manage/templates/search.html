@@ -1,0 +1,25 @@
+{% extends 'home.html' %}
+{% load static %}
+
+{% block content %}
+<div class="events-section">
+  <h2>Search Results for "{{ query }}"</h2>
+  <div class="events-grid">
+    {% for event in events %}
+      <div class="event-card">
+        {% if event.image %}
+          <img src="{{ event.image.url }}" alt="{{ event.title }}">
+        {% else %}
+          <img src="{% static 'image/default_category.png' %}" alt="{{ event.title }}">
+        {% endif %}
+        <div class="event-card-content">
+          <h3>{{ event.title }}</h3>
+          <button><a href="{% url 'app1:eventdetail' event.id %}">View Event</a></button>
+        </div>
+      </div>
+    {% empty %}
+      <p>No events found matching your search.</p>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,165 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Events in {{ category.name }}</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f4f6fa;
+      margin: 0;
+      padding: 0;
+      color: #222;
+    }
+
+    header {
+      background-color: #0b63a8;
+      color: white;
+      padding: 20px;
+      text-align: center;
+      font-size: 24px;
+      font-weight: bold;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 40px auto;
+      padding: 0 20px;
+    }
+
+    h1 {
+      text-align: center;
+      color: #0b63a8;
+      margin-bottom: 30px;
+    }
+
+    .events-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 20px;
+    }
+
+    .event-card {
+      background-color: #fff;
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+      transition: transform 0.2s, box-shadow 0.2s;
+      text-align: center;
+    }
+
+    .event-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    }
+
+    .event-card img {
+      width: 100%;
+      height: 200px;
+      object-fit: cover;
+    }
+
+    .event-card-content {
+      padding: 15px;
+    }
+
+    .event-card-content h2 {
+      font-size: 18px;
+      margin-bottom: 12px;
+      color: #0b63a8;
+    }
+
+    .event-card-content a {
+      display: inline-block;
+      padding: 8px 16px;
+      background-color: #0b63a8;
+      color: white;
+      border-radius: 6px;
+      text-decoration: none;
+      font-size: 14px;
+      transition: background-color 0.3s;
+    }
+
+    .event-card-content a:hover {
+      background-color: #094f85;
+    }
+
+    .back-btn {
+      display: inline-block;
+      margin-top: 30px;
+      padding: 10px 20px;
+      background-color: #ffdf6c;
+      color: #0b63a8;
+      border-radius: 8px;
+      text-decoration: none;
+      font-weight: bold;
+      transition: background-color 0.3s;
+    }
+
+    .back-btn:hover {
+      background-color: #e6c85d;
+    }
+
+    footer {
+      background-color: #0b63a8;
+      color: white;
+      text-align: center;
+      padding: 20px 10px;
+      margin-top: 40px;
+    }
+
+    footer a {
+      color: #ffdf6c;
+      text-decoration: none;
+      font-weight: bold;
+    }
+
+    footer a:hover {
+      text-decoration: underline;
+    }
+
+  </style>
+</head>
+<body>
+
+  <header>
+    Events in {{ category.name }}
+  </header>
+
+  <div class="container">
+    <div class="events-grid">
+      {% for event in events %}
+      <div class="event-card">
+        {% if event.image %}
+          <img src="{{ event.image.url }}" alt="{{ event.title }}">
+        {% else %}
+          <img src="{% static 'image/default_event.png' %}" alt="{{ event.title }}">
+        {% endif %}
+        <div class="event-card-content">
+          <h2>{{ event.title }}</h2>
+          <a href="{% url 'app1:eventdetail' event.id %}">View Details</a>
+        </div>
+      </div>
+      {% empty %}
+        <p>No events available in this category.</p>
+      {% endfor %}
+    </div>
+    {% if message %}
+  <p style="color:red; font-weight:bold; text-align:center;">{{ message }}</p>
+{% endif %}
+
+
+    <div style="text-align:center;">
+      <a class="back-btn" href="{% url 'app1:home' %}">Back to Home</a>
+
+    </div>
+  </div>
+
+  <footer>
+    &copy; 2025 EventHub. All Rights Reserved.
+  </footer>
+
+</body>
+</html>

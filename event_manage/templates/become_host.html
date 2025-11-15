@@ -1,0 +1,93 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Become a Host</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f4f6fa;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+    .container {
+      background-color: white;
+      padding: 40px 30px;
+      border-radius: 10px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+      width: 400px;
+      text-align: center;
+    }
+    h2 {
+      color: #0b63a8;
+      margin-bottom: 20px;
+    }
+    input, textarea {
+      width: 100%;
+      padding: 10px;
+      margin-bottom: 15px;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+      font-size: 14px;
+    }
+    button, .cancel-button {
+      padding: 12px;
+      width: 48%;
+      border: none;
+      border-radius: 6px;
+      font-size: 16px;
+      cursor: pointer;
+      display: inline-block;
+      text-align: center;
+      text-decoration: none;
+      margin-top: 5px;
+    }
+    button {
+      background-color: #0b63a8;
+      color: white;
+    }
+    button:hover {
+      background-color: #094f85;
+    }
+    .cancel-button {
+      background-color: #ccc;
+      color: #333;
+      margin-left: 4%;
+    }
+    .cancel-button:hover {
+      background-color: #999;
+    }
+    .messages {
+      margin-bottom: 15px;
+      color: green;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>Become a Host</h2>
+
+    {% if messages %}
+      <div class="messages">
+        {% for message in messages %}
+          {{ message }}
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    <form method="POST">
+      {% csrf_token %}
+      {{ form.as_p }}
+      <div style="display: flex; justify-content: space-between;">
+        <button type="submit">Submit</button>
+        <a href="{% url 'app1:home' %}" class="cancel-button">Cancel</a>
+      </div>
+    </form>
+  </div>
+</body>
+</html>

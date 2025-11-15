@@ -1,0 +1,243 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ event.title }} - Event Details</title>
+
+  <style>
+    body {
+      font-family: "Poppins", Arial, sans-serif;
+      background-color: #f4f6fa;
+      margin: 0;
+      padding: 0;
+      color: #222;
+    }
+
+    header {
+      background: linear-gradient(135deg, #0b63a8, #094f85);
+      color: white;
+      text-align: center;
+      padding: 25px;
+      font-size: 28px;
+      font-weight: 600;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 40px auto;
+      background-color: #fff;
+      border-radius: 14px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+      overflow: hidden;
+      padding: 20px 30px;
+    }
+
+    /* Center and reduce image size */
+    .event-image {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 20px;
+    }
+
+    .event-image img {
+      max-width: 500px;
+      width: 100%;
+      height: auto;
+      border-radius: 10px;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.15);
+    }
+
+    /* Center title below image */
+    .event-title {
+      text-align: center;
+      color: #0b63a8;
+      font-size: 28px;
+      font-weight: 600;
+      margin-bottom: 25px;
+    }
+
+    /* Flex for details and map side by side with equal height */
+    .event-details-map {
+      display: flex;
+      gap: 20px;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: stretch; /* ensures equal height */
+    }
+
+    .event-content, .map-small {
+      flex: 1 1 45%;
+      min-width: 280px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .event-content {
+      justify-content: space-between; /* pushes buttons to bottom */
+    }
+
+    .event-content p {
+      font-size: 16px;
+      line-height: 1.6;
+      margin-bottom: 12px;
+    }
+
+    .event-meta {
+      padding: 18px;
+      background-color: #f0f6fc;
+      border-left: 5px solid #0b63a8;
+      border-radius: 8px;
+      flex-grow: 1; /* fill height */
+    }
+
+    .event-meta p {
+      margin: 6px 0;
+    }
+
+    .map-small iframe {
+      width: 100%;
+      height: 100%;
+      min-height: 250px;
+      border: none;
+      border-radius: 10px;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.15);
+    }
+
+    .btn-group {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 20px;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .btn {
+      padding: 10px 22px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 15px;
+      font-weight: bold;
+      transition: all 0.3s;
+      text-decoration: none;
+      display: inline-block;
+    }
+
+    .btn-primary {
+      background-color: #0b63a8;
+      color: white;
+      box-shadow: 0 3px 6px rgba(11, 99, 168, 0.3);
+    }
+
+    .btn-primary:hover {
+      background-color: #094f85;
+      transform: scale(1.03);
+    }
+
+    .btn-secondary {
+      background-color: #ffdf6c;
+      color: #0b63a8;
+      box-shadow: 0 3px 6px rgba(255, 223, 108, 0.4);
+    }
+
+    .btn-secondary:hover {
+      background-color: #e6c85d;
+      transform: scale(1.03);
+    }
+
+    footer {
+      background-color: #0b63a8;
+      color: white;
+      text-align: center;
+      padding: 20px 10px;
+      margin-top: 40px;
+      font-size: 14px;
+    }
+
+    footer a {
+      color: #ffdf6c;
+      text-decoration: none;
+      font-weight: bold;
+    }
+
+    footer a:hover {
+      text-decoration: underline;
+    }
+
+    @media (max-width: 768px) {
+      .event-content, .map-small {
+        flex: 1 1 100%;
+      }
+      .map-small iframe {
+        height: 200px;
+      }
+      .event-title {
+        font-size: 24px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <header>Event Details</header>
+
+  <div class="container">
+
+    <div class="event-image">
+      {% if event.image %}
+        <img src="{{ event.image.url }}" alt="{{ event.title }}">
+      {% else %}
+        <img src="{% static 'image/default_event.png' %}" alt="{{ event.title }}">
+      {% endif %}
+    </div>
+
+    <div class="event-title">{{ event.title }}</div>
+
+    <div class="event-details-map">
+      <div class="event-content">
+        <div class="event-meta">
+          <p><strong>Description:</strong> {{ event.description }}</p>
+          <p><strong>Category:</strong> {{ event.category.name }}</p>
+          <p><strong>Location:</strong> {{ event.address }}</p>
+          <p><strong>Date:</strong> {{ event.start_date|date:"F j, Y" }}</p>
+          <p><strong>Time:</strong> {{ event.start_time|time:"g:i A" }}</p>
+          <p><strong>Price:</strong> ₹{{ event.price }}</p>
+        </div>
+
+        <div class="btn-group">
+          {% if user.is_authenticated %}
+  <a href="{% url 'app1:book_event' event.id %}" class="btn btn-primary">Book Now</a>
+{% else %}
+  <a href="{% url 'app1:login' %}?next={% url 'app1:book_event' event.id %}" class="btn btn-primary">Book Now</a>
+{% endif %}
+
+          <a href="{% url 'app1:eventlist' %}" class="btn btn-secondary">← Back to Events</a>
+        </div>
+      </div>
+
+      {% if event.address %}
+        <div class="map-small">
+          <iframe
+            loading="lazy"
+            allowfullscreen
+            referrerpolicy="no-referrer-when-downgrade"
+            src="https://www.google.com/maps?q={{ event.address|urlencode }}&hl=en&z=15&output=embed">
+          </iframe>
+        </div>
+      {% endif %}
+    </div>
+
+  </div>
+
+  <footer>
+    &copy; 2025 EventHub. All Rights Reserved.
+  </footer>
+
+</body>
+</html>
